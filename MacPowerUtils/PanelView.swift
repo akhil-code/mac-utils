@@ -6,6 +6,8 @@ struct PanelView: View {
     let dock: DockModel
     let awake: AwakeModel
     let sound: SoundModel
+    let storage: StorageModel
+    let stats: StatsModel
     let login: LoginItemModel
 
     var body: some View {
@@ -18,6 +20,10 @@ struct PanelView: View {
             Divider()
             SoundSection(model: sound)
             Divider()
+            StorageSection(model: storage)
+            Divider()
+            StatsSection(model: stats)
+            Divider()
             LoginSection(model: login)
             Divider()
 
@@ -29,6 +35,7 @@ struct PanelView: View {
         }
         .padding(14)
         .frame(width: 300)
+        .background(WindowVisibilityReader { stats.setMeasuring($0) })
         .onAppear(perform: refresh)
         // The panel's window is reused, so also refresh each time it reopens.
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in
@@ -39,6 +46,7 @@ struct PanelView: View {
     private func refresh() {
         dock.refresh()
         sound.refresh()
+        storage.refresh()
         login.refresh()
     }
 }
@@ -127,6 +135,58 @@ private struct DevicePicker: View {
             .fullWidthButton()
             .disabled(state.devices.isEmpty)
         }
+    }
+}
+
+private struct StorageSection: View {
+    let model: StorageModel
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            StatRow(title: "Storage", value: model.disk.map { "\(Format.percent($0.usedFraction)) used" })
+            if let disk = model.disk {
+                ProgressView(value: disk.usedFraction)
+                    .accessibilityHidden(true)
+                Text("\(Format.size(disk.free)) free of \(Format.size(disk.total))")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+}
+
+private struct StatsSection: View {
+    let model: StatsModel
+
+    var body: some View {
+        let stats = model.stats
+        VStack(alignment: .leading, spacing: 6) {
+            Text("System")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            StatRow(title: "CPU", value: stats.cpu.map { Format.percent($0) })
+            StatRow(title: "Memory", value: stats.memory.map { Format.percent($0) })
+            StatRow(title: "GPU", value: stats.gpu.map { Format.percent($0) })
+            StatRow(title: "Download", value: stats.download.map { Format.speed($0) })
+            StatRow(title: "Upload", value: stats.upload.map { Format.speed($0) })
+        }
+    }
+}
+
+/// A title and its value. A dash stands for a value that isn't known.
+private struct StatRow: View {
+    let title: String
+    let value: String?
+
+    var body: some View {
+        HStack {
+            Text(title)
+            Spacer()
+            Text(value ?? "–")
+                .monospacedDigit()
+                .foregroundStyle(.secondary)
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 

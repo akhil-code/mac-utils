@@ -54,6 +54,22 @@ struct LiveSystemTests {
         }
     }
 
+    @Test func readsStorageAndStats() async throws {
+        let disk = try #require(SystemStorageService().diskSpace())
+        #expect(disk.free > 0 && disk.free < disk.total)
+
+        let service = SystemStatsService()
+        let first = service.read()
+        try await Task.sleep(for: .seconds(2))
+        let stats = Stats(from: first, to: service.read())
+        print("LIVE storage: \(disk), \(Format.percent(disk.usedFraction)); \(stats)")
+        for fraction in [stats.cpu, stats.memory, stats.gpu] {
+            #expect((0...1).contains(try #require(fraction)))
+        }
+        #expect(try #require(stats.download) >= 0)
+        #expect(try #require(stats.upload) >= 0)
+    }
+
     /// Whether macOS lists a display-sleep assertion for this process.
     private func holdsDisplayAssertion() -> Bool {
         var result: Unmanaged<CFDictionary>?

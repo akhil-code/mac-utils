@@ -10,6 +10,8 @@ A small macOS menu bar app for settings that usually take a trip to System Setti
 - **Keep screen awake:** stop the display and the Mac from sleeping when idle, like `caffeinate -d`, for 1, 3 or 6 hours or with no limit. Off each time the app starts, and ends when you quit.
 - **Sound output:** choose the output device.
 - **Sound input:** choose the input device.
+- **Storage:** percentage of the startup disk in use, with free and total size. Free space includes what macOS can clear when needed, as in Finder.
+- **System:** CPU, memory and GPU use, and current download and upload speed. Updates every 2 seconds while the panel is open.
 - **Launch at login:** off until you turn it on.
 
 The device lists update when you plug in or remove a device, or when you change a device elsewhere in macOS. The app lives only in the menu bar and has no Dock icon. It needs no special permissions and makes no network requests.
@@ -46,6 +48,8 @@ MacPowerUtils/
   Dock/                    Dock auto-hide
   Awake/                   Keep screen awake (IOKit power assertion)
   Sound/                   Input and output devices (Core Audio)
+  Storage/                 Startup disk space
+  Stats/                   CPU, memory, GPU and network speed
   Login/                   Launch at login (ServiceManagement)
 MacPowerUtilsTests/        Unit tests and opt-in live tests
 scripts/                   Install script and placeholder icon generator

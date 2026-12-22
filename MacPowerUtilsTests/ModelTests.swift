@@ -176,7 +176,115 @@ struct LoginItemModelTests {
     }
 }
 
+@MainActor
+struct StorageModelTests {
+    @Test func reportsUsedShareAndRefreshes() {
+        let storage = FakeStorage()
+        let model = StorageModel(service: storage)
+        #expect(model.disk?.used == 400 && model.disk?.usedFraction == 0.4)
+        storage.space = DiskSpace(total: 1000, free: 250)
+        model.refresh()
+        #expect(model.disk?.usedFraction == 0.75)
+        storage.space = nil
+        model.refresh()
+        #expect(model.disk == nil)
+    }
+
+    @Test func oddSizesStayInRange() {
+        #expect(DiskSpace(total: 0, free: 0).usedFraction == 0)
+        #expect(DiskSpace(total: 100, free: 150).usedFraction == 0)
+    }
+}
+
+@MainActor
+struct StatsModelTests {
+    private let start = ContinuousClock.now
+
+    private func reading(
+        after seconds: Int, cpu: CPUTicks? = nil, network: [String: NetworkBytes] = [:],
+        memory: Double? = nil, gpu: Double? = nil
+    ) -> StatsReading {
+        StatsReading(time: start + .seconds(seconds), cpu: cpu, network: network, memory: memory, gpu: gpu)
+    }
+
+    @Test func computesRatesBetweenReadings() {
+        let stats = Stats(
+            from: reading(
+                after: 0, cpu: CPUTicks(busy: 100, idle: 100),
+                network: ["en0": NetworkBytes(received: 1000, sent: 500), "en1": NetworkBytes(received: 0, sent: 0)],
+                memory: 0.1, gpu: 0.1
+            ),
+            to: reading(
+                after: 2, cpu: CPUTicks(busy: 125, idle: 175),
+                network: ["en0": NetworkBytes(received: 5000, sent: 700), "en1": NetworkBytes(received: 2000, sent: 0)],
+                memory: 0.5, gpu: 0.3
+            )
+        )
+        #expect(stats.cpu == 0.25 && stats.memory == 0.5 && stats.gpu == 0.3)
+        #expect(stats.download == 3000 && stats.upload == 100)
+    }
+
+    @Test func handlesCountersThatWrapOrRestart() {
+        let stats = Stats(
+            from: reading(
+                after: 0, cpu: CPUTicks(busy: .max - 9, idle: 0),
+                network: ["en0": NetworkBytes(received: 9000, sent: 9000)]
+            ),
+            to: reading(
+                after: 1, cpu: CPUTicks(busy: 40, idle: 50),
+                network: ["en0": NetworkBytes(received: 10, sent: 10), "en7": NetworkBytes(received: 8000, sent: 8000)]
+            )
+        )
+        #expect(stats.cpu == 0.5)
+        #expect(stats.download == 0 && stats.upload == 0)
+    }
+
+    @Test func missingValuesStayMissing() {
+        #expect(Stats(from: reading(after: 0), to: reading(after: 1)) == Stats())
+    }
+
+    @Test func measuresOnlyWhileAsked() async throws {
+        let service = FakeStats()
+        let model = StatsModel(service: service, sleep: { _ in try await Task.sleep(for: .milliseconds(5)) })
+        try await Task.sleep(for: .milliseconds(30))
+        #expect(service.count == 0 && !model.isMeasuring)
+
+        model.setMeasuring(true)
+        for _ in 0..<200 where model.stats.memory == nil { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(model.stats.memory == 0.5 && model.isMeasuring)
+
+        model.setMeasuring(false)
+        let count = service.count
+        try await Task.sleep(for: .milliseconds(50))
+        #expect(service.count == count && !model.isMeasuring)
+    }
+
+    @Test func formatsValues() {
+        let english = Locale(identifier: "en_US")
+        #expect(Format.percent(0.404, locale: english) == "40%")
+        #expect(Format.size(994_662_584_320, locale: english) == "994.66 GB")
+        #expect(Format.speed(0, locale: english) == "0 bytes/s")
+        #expect(Format.speed(4081, locale: english) == "4 kB/s")
+        #expect(Format.speed(1_500_000, locale: english) == "1.5 MB/s")
+    }
+}
+
 // MARK: - Fakes
+
+@MainActor
+private final class FakeStorage: StorageService {
+    var space: DiskSpace? = DiskSpace(total: 1000, free: 600)
+    func diskSpace() -> DiskSpace? { space }
+}
+
+@MainActor
+private final class FakeStats: StatsService {
+    var count = 0
+    func read() -> StatsReading {
+        count += 1
+        return StatsReading(time: .now, cpu: nil, network: [:], memory: 0.5, gpu: nil)
+    }
+}
 
 @MainActor
 private final class FakeDock: DockService {
