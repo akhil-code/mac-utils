@@ -50,22 +50,3 @@ scripts/                   Install script and placeholder icon generator
 ```
 
 Each feature has a **service**, which talks to macOS, and a **model**, which holds the state the panel shows. To add a feature, create a folder with those two parts, add a section to `PanelView`, and create the model in `MacPowerUtilsApp`. Xcode picks up new files in these folders automatically.
-
-### Tests
-
-Unit tests use fake services and change nothing on your Mac:
-
-```bash
-xcodebuild test -project MacPowerUtils.xcodeproj -scheme MacPowerUtils -destination 'platform=macOS'
-```
-
-Live tests toggle the real Dock setting and switch through every sound device, then restore your settings. They run only when you ask:
-
-```bash
-TEST_RUNNER_LIVE_TESTS=1 xcodebuild test -project MacPowerUtils.xcodeproj -scheme MacPowerUtils -destination 'platform=macOS'
-```
-
-## Good to know
-
-- macOS has no public API for Dock auto-hide, so the app uses `CoreDockSetAutoHideEnabled`, a private system function. If a future macOS removes it, the switch is disabled and the rest of the app keeps working. This also means the app isn't suitable for the Mac App Store.
-- The sound output menu doesn't change the separate "Play sound effects through" setting.
