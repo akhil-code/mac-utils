@@ -4,3 +4,6 @@ DerivedData/
 xcuserdata/
 *.xcuserstate
 *.xcresult
+
+# Local agent rules
+AGENTS.md
