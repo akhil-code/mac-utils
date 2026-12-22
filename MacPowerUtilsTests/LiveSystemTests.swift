@@ -1,0 +1,53 @@
+import Foundation
+import Testing
+@testable import MacPowerUtils
+
+/// These change real settings on this Mac for a moment and then restore them, so they
+/// only run when asked: `TEST_RUNNER_LIVE_TESTS=1 xcodebuild test ...`
+@MainActor
+@Suite(.serialized, .enabled(if: ProcessInfo.processInfo.environment["LIVE_TESTS"] == "1"))
+struct LiveSystemTests {
+    @Test func dockAutoHideTogglesAndRestores() async throws {
+        let dock = SystemDockService()
+        try #require(dock.isAvailable)
+        let original = dock.isAutoHideEnabled
+        defer { dock.setAutoHide(original) }
+
+        let model = DockModel(service: dock)
+        model.setAutoHide(!original)
+        #expect(model.isAutoHideEnabled == !original)
+        try await Task.sleep(for: .seconds(1))
+        #expect(savedAutoHide() == !original)
+
+        model.setAutoHide(original)
+        try await Task.sleep(for: .seconds(1))
+        #expect(savedAutoHide() == original)
+    }
+
+    @Test(arguments: AudioDirection.allCases)
+    func switchesToEveryDeviceAndRestores(direction: AudioDirection) async throws {
+        let audio = CoreAudioService()
+        let model = SoundModel(service: audio)
+        let original = try #require(audio.defaultDevice(for: direction))
+        defer { try? audio.setDefaultDevice(original, for: direction) }
+
+        let devices = model.state(for: direction).devices
+        #expect(devices.contains { $0.id == original })
+        for device in devices {
+            print("LIVE \(direction): \(device.name)")
+            model.select(device.id, for: direction)
+            try await Task.sleep(for: .milliseconds(500))
+            #expect(model.errorMessage == nil)
+            #expect(audio.defaultDevice(for: direction) == device.id, "\(device.name)")
+            // Updated by the change listener, not by a manual refresh.
+            #expect(model.state(for: direction).selectedID == device.id, "\(device.name)")
+        }
+    }
+
+    /// The value the Dock itself saved, read independently of the CoreDock call.
+    private func savedAutoHide() -> Bool {
+        let domain = "com.apple.dock" as CFString
+        CFPreferencesAppSynchronize(domain)
+        return CFPreferencesGetAppBooleanValue("autohide" as CFString, domain, nil)
+    }
+}

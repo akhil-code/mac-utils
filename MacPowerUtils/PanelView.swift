@@ -1,0 +1,153 @@
+import AppKit
+import SwiftUI
+
+/// The panel shown when the menu bar icon is clicked. Each feature is its own section.
+struct PanelView: View {
+    let dock: DockModel
+    let sound: SoundModel
+    let login: LoginItemModel
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(AppInfo.name)
+                .font(.headline)
+
+            DockSection(model: dock)
+            Divider()
+            SoundSection(model: sound)
+            Divider()
+            LoginSection(model: login)
+            Divider()
+
+            HStack {
+                Spacer()
+                Button("Quit") { NSApplication.shared.terminate(nil) }
+                    .keyboardShortcut("q")
+            }
+        }
+        .padding(14)
+        .frame(width: 300)
+        .onAppear(perform: refresh)
+        // The panel's window is reused, so also refresh each time it reopens.
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in
+            refresh()
+        }
+    }
+
+    private func refresh() {
+        dock.refresh()
+        sound.refresh()
+        login.refresh()
+    }
+}
+
+private struct DockSection: View {
+    let model: DockModel
+
+    var body: some View {
+        SwitchRow(
+            title: "Auto-hide Dock",
+            isOn: Binding(get: { model.isAutoHideEnabled }, set: { model.setAutoHide($0) })
+        )
+        .disabled(!model.isAvailable)
+
+        if !model.isAvailable {
+            ErrorText("Dock control isn't available on this version of macOS.")
+        }
+    }
+}
+
+private struct SoundSection: View {
+    let model: SoundModel
+
+    var body: some View {
+        DevicePicker(title: "Sound output", direction: .output, model: model)
+        DevicePicker(title: "Sound input", direction: .input, model: model)
+        if let message = model.errorMessage {
+            ErrorText(message)
+        }
+    }
+}
+
+private struct DevicePicker: View {
+    let title: String
+    let direction: AudioDirection
+    let model: SoundModel
+
+    var body: some View {
+        let state = model.state(for: direction)
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            Picker(title, selection: Binding(
+                get: { state.selectedID },
+                set: { id in
+                    if let id { model.select(id, for: direction) }
+                }
+            )) {
+                if state.selectedID == nil {
+                    Text(state.devices.isEmpty ? "No devices" : "None selected")
+                        .tag(AudioDevice.ID?.none)
+                }
+                ForEach(state.devices) { device in
+                    Text(device.name).tag(Optional(device.id))
+                }
+            }
+            .labelsHidden()
+            .fullWidthButton()
+            .disabled(state.devices.isEmpty)
+        }
+    }
+}
+
+private struct LoginSection: View {
+    let model: LoginItemModel
+
+    var body: some View {
+        SwitchRow(
+            title: "Launch at login",
+            isOn: Binding(get: { model.isEnabled }, set: { model.setEnabled($0) })
+        )
+        if let message = model.errorMessage {
+            ErrorText(message)
+        }
+    }
+}
+
+private struct SwitchRow: View {
+    let title: String
+    @Binding var isOn: Bool
+
+    var body: some View {
+        Toggle(isOn: $isOn) {
+            Text(title).frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .toggleStyle(.switch)
+        .controlSize(.small)
+    }
+}
+
+private struct ErrorText: View {
+    let message: String
+    init(_ message: String) { self.message = message }
+
+    var body: some View {
+        Text(message)
+            .font(.caption)
+            .foregroundStyle(.red)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+private extension View {
+    /// macOS 26 and later size menu buttons to their text unless told otherwise.
+    @ViewBuilder
+    func fullWidthButton() -> some View {
+        if #available(macOS 26, *) {
+            buttonSizing(.flexible)
+        } else {
+            frame(maxWidth: .infinity)
+        }
+    }
+}

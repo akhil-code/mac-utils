@@ -1,0 +1,20 @@
+import SwiftUI
+
+@main
+struct MacPowerUtilsApp: App {
+    @State private var dock = DockModel(service: SystemDockService())
+    @State private var sound = SoundModel(service: CoreAudioService())
+    @State private var login = LoginItemModel(service: SystemLoginItemService())
+
+    var body: some Scene {
+        MenuBarExtra(AppInfo.name, systemImage: "switch.2") {
+            PanelView(dock: dock, sound: sound, login: login)
+        }
+        .menuBarExtraStyle(.window)
+    }
+}
+
+enum AppInfo {
+    /// Read from the bundle so renaming the product renames the UI too.
+    static let name = Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String ?? "Mac Power Utils"
+}
