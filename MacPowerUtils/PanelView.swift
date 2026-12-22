@@ -4,6 +4,7 @@ import SwiftUI
 /// The panel shown when the menu bar icon is clicked. Each feature is its own section.
 struct PanelView: View {
     let dock: DockModel
+    let awake: AwakeModel
     let sound: SoundModel
     let login: LoginItemModel
 
@@ -13,6 +14,7 @@ struct PanelView: View {
                 .font(.headline)
 
             DockSection(model: dock)
+            AwakeSection(model: awake)
             Divider()
             SoundSection(model: sound)
             Divider()
@@ -53,6 +55,33 @@ private struct DockSection: View {
 
         if !model.isAvailable {
             ErrorText("Dock control isn't available on this version of macOS.")
+        }
+    }
+}
+
+private struct AwakeSection: View {
+    let model: AwakeModel
+
+    var body: some View {
+        SwitchRow(
+            title: "Keep screen awake",
+            isOn: Binding(get: { model.isEnabled }, set: { model.setEnabled($0) })
+        )
+        VStack(alignment: .leading, spacing: 4) {
+            Picker("Keep awake for", selection: Binding(get: { model.limit }, set: { model.setLimit($0) })) {
+                ForEach(AwakeLimit.allCases) { limit in
+                    Text(limit.title).tag(limit)
+                }
+            }
+            .foregroundStyle(.secondary)
+            if let endDate = model.endDate {
+                Text("Until \(endDate, format: .dateTime.hour().minute())")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        if let message = model.errorMessage {
+            ErrorText(message)
         }
     }
 }

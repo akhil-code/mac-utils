@@ -1,4 +1,5 @@
 import Foundation
+import IOKit.pwr_mgt
 import Testing
 @testable import MacPowerUtils
 
@@ -24,6 +25,15 @@ struct LiveSystemTests {
         #expect(savedAutoHide() == original)
     }
 
+    @Test func keepAwakeHoldsAndReleasesDisplayAssertion() {
+        let model = AwakeModel(service: SystemAwakeService())
+        #expect(!holdsDisplayAssertion())
+        model.setEnabled(true)
+        #expect(model.isEnabled && holdsDisplayAssertion())
+        model.setEnabled(false)
+        #expect(!model.isEnabled && !holdsDisplayAssertion())
+    }
+
     @Test(arguments: AudioDirection.allCases)
     func switchesToEveryDeviceAndRestores(direction: AudioDirection) async throws {
         let audio = CoreAudioService()
@@ -42,6 +52,15 @@ struct LiveSystemTests {
             // Updated by the change listener, not by a manual refresh.
             #expect(model.state(for: direction).selectedID == device.id, "\(device.name)")
         }
+    }
+
+    /// Whether macOS lists a display-sleep assertion for this process.
+    private func holdsDisplayAssertion() -> Bool {
+        var result: Unmanaged<CFDictionary>?
+        guard IOPMCopyAssertionsByProcess(&result) == kIOReturnSuccess,
+              let all = result?.takeRetainedValue() as? [Int: [[String: Any]]] else { return false }
+        let own = all[Int(ProcessInfo.processInfo.processIdentifier)] ?? []
+        return own.contains { $0[kIOPMAssertionTypeKey] as? String == kIOPMAssertPreventUserIdleDisplaySleep }
     }
 
     /// The value the Dock itself saved, read independently of the CoreDock call.

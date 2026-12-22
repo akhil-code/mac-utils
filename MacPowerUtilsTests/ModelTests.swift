@@ -1,4 +1,5 @@
 import CoreAudio
+import Foundation
 import ServiceManagement
 import Testing
 @testable import MacPowerUtils
@@ -32,6 +33,70 @@ struct DockModelTests {
         let model = DockModel(service: dock)
         model.setAutoHide(true)
         #expect(!dock.isAutoHideEnabled && !model.isAutoHideEnabled)
+    }
+}
+
+@MainActor
+struct AwakeModelTests {
+    @Test func startsOffAndTogglesBothWays() {
+        let awake = FakeAwake()
+        let model = AwakeModel(service: awake)
+        #expect(!model.isEnabled)
+        model.setEnabled(true)
+        #expect(awake.isKeepingAwake && model.isEnabled)
+        model.setEnabled(false)
+        #expect(!awake.isKeepingAwake && !model.isEnabled)
+    }
+
+    @Test func failureLeavesSwitchOffAndReportsThenClears() {
+        let awake = FakeAwake()
+        let model = AwakeModel(service: awake)
+        awake.failure = PowerAssertionError(status: -50)
+        model.setEnabled(true)
+        #expect(!model.isEnabled)
+        #expect(model.errorMessage?.contains("-50") == true)
+        awake.failure = nil
+        model.setEnabled(true)
+        #expect(model.isEnabled && model.errorMessage == nil)
+    }
+
+    @Test func limitsMatchTheirTitles() {
+        #expect(AwakeLimit.allCases.map(\.title) == ["1 hour", "3 hours", "6 hours", "Always"])
+        #expect(AwakeLimit.allCases.map(\.seconds) == [3600, 10800, 21600, nil])
+    }
+
+    @Test func switchesOffWhenTheLimitEnds() async throws {
+        let awake = FakeAwake()
+        let model = AwakeModel(service: awake, sleep: { _ in })
+        model.setLimit(.oneHour)
+        #expect(!model.isEnabled && model.endDate == nil)
+        model.setEnabled(true)
+        #expect(model.isEnabled && model.endDate != nil)
+        for _ in 0..<100 where model.isEnabled { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(!awake.isKeepingAwake && !model.isEnabled && model.endDate == nil)
+    }
+
+    @Test func alwaysHasNoEnd() async throws {
+        let model = AwakeModel(service: FakeAwake(), sleep: { _ in })
+        model.setEnabled(true)
+        try await Task.sleep(for: .milliseconds(50))
+        #expect(model.isEnabled && model.endDate == nil)
+    }
+
+    @Test func changingTheLimitCancelsTheOldOne() async throws {
+        // Only the 1 hour limit ends (soon); the others wait until cancelled.
+        let model = AwakeModel(service: FakeAwake(), sleep: { duration in
+            try await Task.sleep(for: duration == .seconds(3600) ? .milliseconds(50) : .seconds(60))
+        })
+        model.setLimit(.oneHour)
+        model.setEnabled(true)
+        model.setLimit(.threeHours)
+        let end = try #require(model.endDate)
+        #expect(abs(end.timeIntervalSinceNow - 10800) < 5)
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(model.isEnabled)
+        model.setEnabled(false)
+        #expect(model.endDate == nil)
     }
 }
 
@@ -122,6 +187,20 @@ private final class FakeDock: DockService {
         self.isAvailable = isAvailable
     }
     func setAutoHide(_ enabled: Bool) { isAutoHideEnabled = enabled }
+}
+
+@MainActor
+private final class FakeAwake: AwakeService {
+    var isKeepingAwake = false
+    var failure: PowerAssertionError?
+    func start() throws {
+        if let failure { throw failure }
+        isKeepingAwake = true
+    }
+    func stop() throws {
+        if let failure { throw failure }
+        isKeepingAwake = false
+    }
 }
 
 @MainActor

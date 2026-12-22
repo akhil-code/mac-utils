@@ -7,6 +7,7 @@ A small macOS menu bar app for settings that usually take a trip to System Setti
 ## Features
 
 - **Auto-hide Dock:** turn Dock auto-hide on or off instantly.
+- **Keep screen awake:** stop the display and the Mac from sleeping when idle, like `caffeinate -d`, for 1, 3 or 6 hours or with no limit. Off each time the app starts, and ends when you quit.
 - **Sound output:** choose the output device.
 - **Sound input:** choose the input device.
 - **Launch at login:** off until you turn it on.
@@ -43,6 +44,7 @@ MacPowerUtils/
   MacPowerUtilsApp.swift   App entry point and menu bar item
   PanelView.swift          The panel, one section per feature
   Dock/                    Dock auto-hide
+  Awake/                   Keep screen awake (IOKit power assertion)
   Sound/                   Input and output devices (Core Audio)
   Login/                   Launch at login (ServiceManagement)
 MacPowerUtilsTests/        Unit tests and opt-in live tests
