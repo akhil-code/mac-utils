@@ -6,9 +6,11 @@ struct PanelView: View {
     let dock: DockModel
     let awake: AwakeModel
     let sound: SoundModel
+    let micMeter: MicMeterModel
     let storage: StorageModel
     let stats: StatsModel
     let login: LoginItemModel
+    @State private var isPanelVisible = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -18,7 +20,7 @@ struct PanelView: View {
             DockSection(model: dock)
             AwakeSection(model: awake)
             Divider()
-            SoundSection(model: sound)
+            SoundSection(model: sound, micMeter: micMeter)
             Divider()
             StorageSection(model: storage)
             Divider()
@@ -35,7 +37,14 @@ struct PanelView: View {
         }
         .padding(14)
         .frame(width: 300)
-        .background(WindowVisibilityReader { stats.setMeasuring($0) })
+        .background(WindowVisibilityReader { visible in
+            isPanelVisible = visible
+            stats.setMeasuring(visible)
+            micMeter.setInput(visible ? sound.input.selectedID : nil)
+        })
+        .onChange(of: sound.input.selectedID) { _, input in
+            if isPanelVisible { micMeter.setInput(input) }
+        }
         .onAppear(perform: refresh)
         // The panel's window is reused, so also refresh each time it reopens.
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in
@@ -98,13 +107,54 @@ private struct AwakeSection: View {
 
 private struct SoundSection: View {
     let model: SoundModel
+    let micMeter: MicMeterModel
 
     var body: some View {
         DevicePicker(title: "Sound output", direction: .output, model: model)
         DevicePicker(title: "Sound input", direction: .input, model: model)
+        MicMeterRow(model: micMeter)
         if let message = model.errorMessage {
             ErrorText(message)
         }
+    }
+}
+
+private struct MicMeterRow: View {
+    let model: MicMeterModel
+
+    var body: some View {
+        Group {
+            switch model.state {
+            case .idle:
+                Text("Input level unavailable")
+            case .needsPermission:
+                Button("Enable microphone meter") { Task { await model.requestPermission() } }
+            case .requestingPermission:
+                Text("Waiting for microphone access…")
+            case .denied:
+                Text("Allow microphone access in System Settings → Privacy & Security → Microphone.")
+            case .starting:
+                Text("Checking input level…")
+            case .unavailable:
+                Text("Couldn't read the input level.")
+            case .level(let decibels):
+                let value = decibels.isFinite
+                    ? Text("\(decibels, format: .number.precision(.fractionLength(0))) dBFS")
+                    : Text("−∞ dBFS")
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack {
+                        Text("Input level")
+                        Spacer()
+                        value.monospacedDigit()
+                    }
+                    ProgressView(value: max(0, (decibels + 60) / 60))
+                        .accessibilityHidden(true)
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .font(.caption)
+        .foregroundStyle(.secondary)
     }
 }
 

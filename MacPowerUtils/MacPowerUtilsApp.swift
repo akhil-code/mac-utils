@@ -5,13 +5,14 @@ struct MacPowerUtilsApp: App {
     @State private var dock = DockModel(service: SystemDockService())
     @State private var awake = AwakeModel(service: SystemAwakeService())
     @State private var sound = SoundModel(service: CoreAudioService())
+    @State private var micMeter = MicMeterModel()
     @State private var storage = StorageModel(service: SystemStorageService())
     @State private var stats = StatsModel(service: SystemStatsService())
     @State private var login = LoginItemModel(service: SystemLoginItemService())
 
     var body: some Scene {
         MenuBarExtra(AppInfo.name, systemImage: "switch.2") {
-            PanelView(dock: dock, awake: awake, sound: sound, storage: storage, stats: stats, login: login)
+            PanelView(dock: dock, awake: awake, sound: sound, micMeter: micMeter, storage: storage, stats: stats, login: login)
         }
         .menuBarExtraStyle(.window)
     }
