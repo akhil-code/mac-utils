@@ -75,17 +75,19 @@ private struct AwakeSection: View {
             title: "Keep screen awake",
             isOn: Binding(get: { model.isEnabled }, set: { model.setEnabled($0) })
         )
-        VStack(alignment: .leading, spacing: 4) {
-            Picker("Keep awake for", selection: Binding(get: { model.limit }, set: { model.setLimit($0) })) {
-                ForEach(AwakeLimit.allCases) { limit in
-                    Text(limit.title).tag(limit)
+        if model.isEnabled {
+            VStack(alignment: .leading, spacing: 4) {
+                Picker("Keep awake for", selection: Binding(get: { model.limit }, set: { model.setLimit($0) })) {
+                    ForEach(AwakeLimit.allCases) { limit in
+                        Text(limit.title).tag(limit)
+                    }
                 }
-            }
-            .foregroundStyle(.secondary)
-            if let endDate = model.endDate {
-                Text("Until \(endDate, format: .dateTime.hour().minute())")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                .foregroundStyle(.secondary)
+                if let endDate = model.endDate {
+                    Text("Until \(endDate, format: .dateTime.hour().minute())")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             }
         }
         if let message = model.errorMessage {
@@ -164,12 +166,36 @@ private struct StatsSection: View {
             Text("System")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
-            StatRow(title: "CPU", value: stats.cpu.map { Format.percent($0) })
-            StatRow(title: "Memory", value: stats.memory.map { Format.percent($0) })
-            StatRow(title: "GPU", value: stats.gpu.map { Format.percent($0) })
-            StatRow(title: "Download", value: stats.download.map { Format.speed($0) })
-            StatRow(title: "Upload", value: stats.upload.map { Format.speed($0) })
+            UsageRow(title: "CPU", fraction: stats.cpu)
+            UsageRow(title: "Memory", fraction: stats.memory)
+            UsageRow(title: "GPU", fraction: stats.gpu)
+            StatRow(title: "Download / Upload", value: speeds(stats))
         }
+    }
+
+    private func speeds(_ stats: Stats) -> String? {
+        guard let download = stats.download, let upload = stats.upload else { return nil }
+        return "\(Format.speed(download)) / \(Format.speed(upload))"
+    }
+}
+
+/// A title, a bar and a percentage on one line. The fixed widths line the bars up.
+private struct UsageRow: View {
+    let title: String
+    let fraction: Double?
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Text(title)
+                .frame(width: 60, alignment: .leading)
+            ProgressView(value: fraction ?? 0)
+                .accessibilityHidden(true)
+            Text(fraction.map { Format.percent($0) } ?? "–")
+                .monospacedDigit()
+                .foregroundStyle(.secondary)
+                .frame(width: 44, alignment: .trailing)
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -179,12 +205,19 @@ private struct StatRow: View {
     let value: String?
 
     var body: some View {
-        HStack {
+        HStack(spacing: 0) {
             Text(title)
-            Spacer()
-            Text(value ?? "–")
-                .monospacedDigit()
-                .foregroundStyle(.secondary)
+                .fixedSize()
+            Spacer(minLength: 8)
+            // Two very high speeds only fit on the line in smaller text.
+            ViewThatFits(in: .horizontal) {
+                Text(value ?? "–")
+                Text(value ?? "–").font(.caption)
+            }
+            .lineLimit(1)
+            .monospacedDigit()
+            .foregroundStyle(.secondary)
+            .layoutPriority(1)
         }
         .accessibilityElement(children: .combine)
     }

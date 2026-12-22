@@ -7,7 +7,7 @@ A small macOS menu bar app for settings that usually take a trip to System Setti
 ## Features
 
 - **Auto-hide Dock:** turn Dock auto-hide on or off instantly.
-- **Keep screen awake:** stop the display and the Mac from sleeping when idle, like `caffeinate -d`, for 1, 3 or 6 hours or with no limit. Off each time the app starts, and ends when you quit.
+- **Keep screen awake:** stop the display and the Mac from sleeping when idle, like `caffeinate -d`, for 1, 3 or 6 hours or with no limit. The time options appear while it is on. Off each time the app starts, and ends when you quit.
 - **Sound output:** choose the output device.
 - **Sound input:** choose the input device.
 - **Storage:** percentage of the startup disk in use, with free and total size. Free space includes what macOS can clear when needed, as in Finder.
