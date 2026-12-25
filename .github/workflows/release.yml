@@ -1,0 +1,40 @@
+# Builds the app and publishes it to GitHub Releases on every push to main.
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # adds a "Run workflow" button
+
+permissions:
+  contents: write # needed to create releases
+
+jobs:
+  release:
+    # A standard runner, which is free for public repos. The -large and -xlarge ones are billed.
+    runs-on: macos-26
+    timeout-minutes: 30
+    env:
+      VERSION: 0.1.${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build
+        run: |
+          xcodebuild -project SudoBar.xcodeproj -scheme SudoBar -configuration Release \
+            -destination "generic/platform=macOS" -derivedDataPath build -quiet \
+            MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+            CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO build
+
+      - name: Zip
+        run: |
+          app=build/Build/Products/Release/SudoBar.app
+          codesign --verify --deep --strict "$app"
+          ditto -c -k --keepParent "$app" SudoBar.zip
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v$VERSION" SudoBar.zip \
+            --target "$GITHUB_SHA" --title "SudoBar $VERSION" --generate-notes

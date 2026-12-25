@@ -6,7 +6,9 @@ A small macOS menu bar app for settings that usually take a trip to System Setti
 
 **Mac only:** this app runs only on macOS. It does not support Windows, Linux, iPhone or iPad.
 
-> The icon is a placeholder and will change. This is a personal project, so there are no prebuilt downloads. Build it from source with the steps below.
+**[Download the latest version](https://github.com/akhil-code/sudobar/releases/latest/download/SudoBar.zip)**, then follow the [install steps](#install).
+
+> The icon is a placeholder and will change.
 
 ## Features
 
@@ -26,9 +28,20 @@ The device lists update when you plug in or remove a device, or when you change 
 ## Requirements
 
 - macOS 14 or later (tested on macOS 27.3, Apple silicon)
-- Xcode 26 or later to build
+- Xcode 26 or later, only to build from source
 
 ## Install
+
+### Download
+
+1. Download [SudoBar.zip](https://github.com/akhil-code/sudobar/releases/latest/download/SudoBar.zip) and open it to unzip the app.
+2. Move `SudoBar.app` to your Applications folder.
+3. Open it. macOS blocks it the first time, because the app is not notarized by Apple.
+4. Go to **System Settings > Privacy & Security**, scroll down and click **Open Anyway** next to the SudoBar message.
+
+Click the switches icon in the menu bar to open the panel. The app does not update itself: to update, quit it and repeat these steps with the new version. macOS may ask for microphone access again. Older versions are on the [Releases page](https://github.com/akhil-code/sudobar/releases).
+
+### Build from source
 
 ```bash
 git clone https://github.com/akhil-code/sudobar.git
@@ -36,7 +49,7 @@ cd sudobar
 ./scripts/install.sh
 ```
 
-The script builds the Release version, copies it to `/Applications` (replacing any earlier copy) and opens it. Click the switches icon in the menu bar to open the panel.
+The script builds the Release version, copies it to `/Applications` (replacing any earlier copy) and opens it.
 
 The app is signed to run locally, so no Apple Developer account is needed.
 
@@ -67,3 +80,5 @@ docs/                      README screenshot
 Each feature has a **service**, which talks to macOS, and a **model**, which holds the state the panel shows. To add a feature, create a folder with those two parts, add a section to `PanelView`, and create the model in `SudoBarApp`. Xcode picks up new files in these folders automatically.
 
 After any change to the UI, run `./scripts/screenshot.sh` to redraw the screenshot at the top of this page. It shows the real panel with sample data, so nothing from your Mac appears in it. If the panel gets a new model, add sample data for it in `SudoBarTests/ScreenshotTests.swift`.
+
+Every push to `main` builds the app on GitHub and publishes it as a new release, numbered `0.1.` plus the run number. The steps are in `.github/workflows/release.yml`. To push without a release, put `[skip ci]` in the commit message.
