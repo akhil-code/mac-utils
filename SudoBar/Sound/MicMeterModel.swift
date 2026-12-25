@@ -9,12 +9,17 @@ final class MicMeterModel {
         case level(Double)
     }
 
-    private(set) var state = State.idle
+    private(set) var state: State
 
     private let service = MicMeterService()
     @ObservationIgnored private var deviceID: AudioDevice.ID?
     @ObservationIgnored private var isRequestingPermission = false
     @ObservationIgnored private var monitoring: Task<Void, Never>?
+
+    /// The README screenshot passes a state to show without opening a microphone.
+    init(state: State = .idle) {
+        self.state = state
+    }
 
     func setInput(_ id: AudioDevice.ID?) {
         guard deviceID != id else { return }

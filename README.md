@@ -2,6 +2,8 @@
 
 A small macOS menu bar app for settings that usually take a trip to System Settings.
 
+<img src="docs/screenshot.png" alt="The SudoBar panel open below its menu bar icon, with switches, sound devices, storage and system stats" width="320">
+
 **Mac only:** this app runs only on macOS. It does not support Windows, Linux, iPhone or iPad.
 
 > The icon is a placeholder and will change. This is a personal project, so there are no prebuilt downloads. Build it from source with the steps below.
@@ -56,7 +58,10 @@ SudoBar/
   Stats/                   CPU, memory, GPU and network speed
   Login/                   Launch at login (ServiceManagement)
 SudoBarTests/              Unit tests and opt-in live tests
-scripts/                   Install script and placeholder icon generator
+scripts/                   Install script, README screenshot and placeholder icon generator
+docs/                      README screenshot
 ```
 
 Each feature has a **service**, which talks to macOS, and a **model**, which holds the state the panel shows. To add a feature, create a folder with those two parts, add a section to `PanelView`, and create the model in `SudoBarApp`. Xcode picks up new files in these folders automatically.
+
+After any change to the UI, run `./scripts/screenshot.sh` to redraw the screenshot at the top of this page. It shows the real panel with sample data, so nothing from your Mac appears in it. If the panel gets a new model, add sample data for it in `SudoBarTests/ScreenshotTests.swift`.
