@@ -4,35 +4,35 @@
 	classes = {};
 	objectVersion = 77;
 	objects = {
-		A00000000000000000000017 = {isa = PBXContainerItemProxy; containerPortal = A00000000000000000000001; proxyType = 1; remoteGlobalIDString = A00000000000000000000004; remoteInfo = MacPowerUtils; };
+		A00000000000000000000017 = {isa = PBXContainerItemProxy; containerPortal = A00000000000000000000001; proxyType = 1; remoteGlobalIDString = A00000000000000000000004; remoteInfo = SudoBar; };
 		A00000000000000000000016 = {isa = PBXTargetDependency; target = A00000000000000000000004; targetProxy = A00000000000000000000017; };
-		A00000000000000000000008 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Mac Power Utils.app"; sourceTree = BUILT_PRODUCTS_DIR; };
-		A00000000000000000000009 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MacPowerUtilsTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		A00000000000000000000006 = {isa = PBXFileSystemSynchronizedRootGroup; path = MacPowerUtils; sourceTree = "<group>"; };
-		A00000000000000000000007 = {isa = PBXFileSystemSynchronizedRootGroup; path = MacPowerUtilsTests; sourceTree = "<group>"; };
+		A00000000000000000000008 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "SudoBar.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		A00000000000000000000009 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SudoBarTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A00000000000000000000006 = {isa = PBXFileSystemSynchronizedRootGroup; path = SudoBar; sourceTree = "<group>"; };
+		A00000000000000000000007 = {isa = PBXFileSystemSynchronizedRootGroup; path = SudoBarTests; sourceTree = "<group>"; };
 		A00000000000000000000002 = {isa = PBXGroup; children = (A00000000000000000000006, A00000000000000000000007, A00000000000000000000003, ); sourceTree = "<group>"; };
 		A00000000000000000000003 = {isa = PBXGroup; children = (A00000000000000000000008, A00000000000000000000009, ); name = Products; sourceTree = "<group>"; };
-		A00000000000000000000004 /* MacPowerUtils */ = {
+		A00000000000000000000004 /* SudoBar */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = A00000000000000000000019;
 			buildPhases = (A00000000000000000000010, A00000000000000000000011, A00000000000000000000012, );
 			buildRules = ();
 			dependencies = ();
 			fileSystemSynchronizedGroups = (A00000000000000000000006, );
-			name = MacPowerUtils;
-			productName = MacPowerUtils;
+			name = SudoBar;
+			productName = SudoBar;
 			productReference = A00000000000000000000008;
 			productType = "com.apple.product-type.application";
 		};
-		A00000000000000000000005 /* MacPowerUtilsTests */ = {
+		A00000000000000000000005 /* SudoBarTests */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = A00000000000000000000020;
 			buildPhases = (A00000000000000000000013, A00000000000000000000014, A00000000000000000000015, );
 			buildRules = ();
 			dependencies = (A00000000000000000000016, );
 			fileSystemSynchronizedGroups = (A00000000000000000000007, );
-			name = MacPowerUtilsTests;
-			productName = MacPowerUtilsTests;
+			name = SudoBarTests;
+			productName = SudoBarTests;
 			productReference = A00000000000000000000009;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
@@ -106,11 +106,11 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_LSUIElement = YES;
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Mac Power Utils uses the selected microphone to display its live input level.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "SudoBar uses the selected microphone to display its live input level.";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
-				PRODUCT_BUNDLE_IDENTIFIER = "com.akhil-code.mac-power-utils";
-				PRODUCT_MODULE_NAME = MacPowerUtils;
-				PRODUCT_NAME = "Mac Power Utils";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.akhil-code.sudobar";
+				PRODUCT_MODULE_NAME = SudoBar;
+				PRODUCT_NAME = "SudoBar";
 			};
 			name = Debug;
 		};
@@ -123,11 +123,11 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_LSUIElement = YES;
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Mac Power Utils uses the selected microphone to display its live input level.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "SudoBar uses the selected microphone to display its live input level.";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
-				PRODUCT_BUNDLE_IDENTIFIER = "com.akhil-code.mac-power-utils";
-				PRODUCT_MODULE_NAME = MacPowerUtils;
-				PRODUCT_NAME = "Mac Power Utils";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.akhil-code.sudobar";
+				PRODUCT_MODULE_NAME = SudoBar;
+				PRODUCT_NAME = "SudoBar";
 			};
 			name = Release;
 		};
@@ -136,9 +136,9 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				GENERATE_INFOPLIST_FILE = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.akhil-code.mac-power-utils.tests";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.akhil-code.sudobar.tests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Mac Power Utils.app/Contents/MacOS/Mac Power Utils";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SudoBar.app/Contents/MacOS/SudoBar";
 			};
 			name = Debug;
 		};
@@ -147,9 +147,9 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				GENERATE_INFOPLIST_FILE = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.akhil-code.mac-power-utils.tests";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.akhil-code.sudobar.tests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Mac Power Utils.app/Contents/MacOS/Mac Power Utils";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SudoBar.app/Contents/MacOS/SudoBar";
 			};
 			name = Release;
 		};

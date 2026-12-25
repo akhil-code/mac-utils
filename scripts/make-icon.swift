@@ -1,7 +1,7 @@
 // Draws the placeholder app icon. Run from the repo root: swift scripts/make-icon.swift
 import AppKit
 
-let folder = "MacPowerUtils/Assets.xcassets/AppIcon.appiconset"
+let folder = "SudoBar/Assets.xcassets/AppIcon.appiconset"
 var images: [[String: String]] = []
 
 func draw(_ pixels: Int) -> Data {

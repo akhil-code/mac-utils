@@ -4,7 +4,7 @@ import Dispatch
 import os
 
 actor MicMeterService {
-    private let queue = DispatchSerialQueue(label: "MacPowerUtils.MicMeter")
+    private let queue = DispatchSerialQueue(label: "SudoBar.MicMeter")
     nonisolated var unownedExecutor: UnownedSerialExecutor { queue.asUnownedSerialExecutor() }
 
     func monitor(

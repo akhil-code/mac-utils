@@ -3,8 +3,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-app="Mac Power Utils"
-xcodebuild -project MacPowerUtils.xcodeproj -scheme MacPowerUtils -configuration Release \
+app="SudoBar"
+xcodebuild -project SudoBar.xcodeproj -scheme SudoBar -configuration Release \
     -destination "generic/platform=macOS" -derivedDataPath build -quiet build
 
 pkill -x "$app" && sleep 1 || true

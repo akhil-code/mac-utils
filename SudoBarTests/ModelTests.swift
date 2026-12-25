@@ -2,7 +2,7 @@ import CoreAudio
 import Foundation
 import ServiceManagement
 import Testing
-@testable import MacPowerUtils
+@testable import SudoBar
 
 @MainActor
 struct DockModelTests {

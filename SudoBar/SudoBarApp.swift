@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct MacPowerUtilsApp: App {
+struct SudoBarApp: App {
     @State private var dock = DockModel(service: SystemDockService())
     @State private var awake = AwakeModel(service: SystemAwakeService())
     @State private var sound = SoundModel(service: CoreAudioService())
@@ -20,5 +20,5 @@ struct MacPowerUtilsApp: App {
 
 enum AppInfo {
     /// Read from the bundle so renaming the product renames the UI too.
-    static let name = Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String ?? "Mac Power Utils"
+    static let name = Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String ?? "SudoBar"
 }

@@ -1,7 +1,7 @@
 import Foundation
 import IOKit.pwr_mgt
 import Testing
-@testable import MacPowerUtils
+@testable import SudoBar
 
 /// These change real settings on this Mac for a moment and then restore them, so they
 /// only run when asked: `TEST_RUNNER_LIVE_TESTS=1 xcodebuild test ...`

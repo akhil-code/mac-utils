@@ -1,10 +1,10 @@
-# Mac Power Utils
+# SudoBar
 
 A small macOS menu bar app for settings that usually take a trip to System Settings.
 
 **Mac only:** this app runs only on macOS. It does not support Windows, Linux, iPhone or iPad.
 
-> The name and icon are placeholders and will change. This is a personal project, so there are no prebuilt downloads. Build it from source with the steps below.
+> The icon is a placeholder and will change. This is a personal project, so there are no prebuilt downloads. Build it from source with the steps below.
 
 ## Features
 
@@ -39,15 +39,15 @@ The app is signed to run locally, so no Apple Developer account is needed.
 
 ### Uninstall
 
-Turn off **Launch at login**, click **Quit**, then delete `/Applications/Mac Power Utils.app`.
+Turn off **Launch at login**, click **Quit**, then delete `/Applications/SudoBar.app`.
 
 ## Develop
 
-Open `MacPowerUtils.xcodeproj` in Xcode and run the `MacPowerUtils` scheme.
+Open `SudoBar.xcodeproj` in Xcode and run the `SudoBar` scheme.
 
 ```
-MacPowerUtils/
-  MacPowerUtilsApp.swift   App entry point and menu bar item
+SudoBar/
+  SudoBarApp.swift         App entry point and menu bar item
   PanelView.swift          The panel, one section per feature
   Dock/                    Dock auto-hide
   Awake/                   Keep screen awake (IOKit power assertion)
@@ -55,8 +55,8 @@ MacPowerUtils/
   Storage/                 Startup disk space
   Stats/                   CPU, memory, GPU and network speed
   Login/                   Launch at login (ServiceManagement)
-MacPowerUtilsTests/        Unit tests and opt-in live tests
+SudoBarTests/              Unit tests and opt-in live tests
 scripts/                   Install script and placeholder icon generator
 ```
 
-Each feature has a **service**, which talks to macOS, and a **model**, which holds the state the panel shows. To add a feature, create a folder with those two parts, add a section to `PanelView`, and create the model in `MacPowerUtilsApp`. Xcode picks up new files in these folders automatically.
+Each feature has a **service**, which talks to macOS, and a **model**, which holds the state the panel shows. To add a feature, create a folder with those two parts, add a section to `PanelView`, and create the model in `SudoBarApp`. Xcode picks up new files in these folders automatically.
