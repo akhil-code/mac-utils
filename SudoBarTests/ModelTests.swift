@@ -1,6 +1,8 @@
+import AppKit
 import CoreAudio
 import Foundation
 import ServiceManagement
+import SwiftUI
 import Testing
 @testable import SudoBar
 
@@ -269,7 +271,62 @@ struct StatsModelTests {
     }
 }
 
+@MainActor
+struct ScratchpadTests {
+    @Test func startsWithSavedTextAndSavesChanges() {
+        let service = FakeScratchpad(text: "old")
+        let model = ScratchpadModel(service: service)
+        #expect(model.text == "old")
+        model.setText("new")
+        #expect(model.text == "new" && service.text == "new")
+        model.setText("")
+        #expect(ScratchpadModel(service: service).text.isEmpty)
+    }
+
+    @Test func editorKeepsCodeAsTypedAndHandlesShortcuts() throws {
+        let service = FakeScratchpad(text: "")
+        let model = ScratchpadModel(service: service)
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 300, height: 100), styleMask: .titled, backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        let host = NSHostingView(rootView: PlainTextEditor(
+            text: Binding(get: { model.text }, set: { model.setText($0) }), label: "Scratch pad"
+        ))
+        window.contentView = host
+        host.layoutSubtreeIfNeeded()
+        let editor = try #require(textView(in: host))
+        #expect(window.makeFirstResponder(editor))
+
+        let code = "let a = \"b\" -- 'c'"
+        for character in code { editor.insertText(String(character), replacementRange: NSRange(location: NSNotFound, length: 0)) }
+        editor.insertTab(nil)
+        #expect(service.text == code + "\t")
+
+        // The app has no visible menu bar, so check its hidden Edit menu still offers these.
+        let shortcuts = NSApp.mainMenu.map(keyEquivalents) ?? []
+        #expect(shortcuts.isSuperset(of: ["x", "c", "v", "a", "z"]))
+    }
+
+    private func textView(in view: NSView) -> NSTextView? {
+        view as? NSTextView ?? view.subviews.lazy.compactMap { textView(in: $0) }.first
+    }
+
+    private func keyEquivalents(in menu: NSMenu) -> Set<String> {
+        menu.items.reduce(into: []) { keys, item in
+            keys.insert(item.keyEquivalent)
+            if let submenu = item.submenu { keys.formUnion(keyEquivalents(in: submenu)) }
+        }
+    }
+}
+
 // MARK: - Fakes
+
+@MainActor
+private final class FakeScratchpad: ScratchpadService {
+    var text: String
+    init(text: String) { self.text = text }
+    func load() -> String { text }
+    func save(_ text: String) { self.text = text }
+}
 
 @MainActor
 private final class FakeStorage: StorageService {

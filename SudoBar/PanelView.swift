@@ -10,6 +10,7 @@ struct PanelView: View {
     let storage: StorageModel
     let stats: StatsModel
     let login: LoginItemModel
+    let scratchpad: ScratchpadModel
     @State private var isPanelVisible = false
 
     var body: some View {
@@ -28,6 +29,7 @@ struct PanelView: View {
             Divider()
             LoginSection(model: login)
             Divider()
+            ScratchpadSection(model: scratchpad)
 
             HStack {
                 Spacer()
@@ -283,6 +285,35 @@ private struct LoginSection: View {
         )
         if let message = model.errorMessage {
             ErrorText(message)
+        }
+    }
+}
+
+private struct ScratchpadSection: View {
+    let model: ScratchpadModel
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("Scratch pad")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            PlainTextEditor(
+                text: Binding(get: { model.text }, set: { model.setText($0) }),
+                label: "Scratch pad"
+            )
+            .frame(height: 96)
+            .background(alignment: .topLeading) {
+                if model.text.isEmpty {
+                    Text("Write text or code…")
+                        .font(Font(PlainTextEditor.font))
+                        .foregroundStyle(.tertiary)
+                        .padding(.horizontal, PlainTextEditor.inset.width)
+                        .padding(.vertical, PlainTextEditor.inset.height)
+                        .accessibilityHidden(true)
+                }
+            }
+            .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 6))
+            .clipShape(.rect(cornerRadius: 6))
         }
     }
 }

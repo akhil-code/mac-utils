@@ -2,7 +2,7 @@
 
 A small macOS menu bar app for settings that usually take a trip to System Settings.
 
-<img src="docs/screenshot.png" alt="The SudoBar panel open below its menu bar icon, with switches, sound devices, storage and system stats" width="320">
+<img src="docs/screenshot.png" alt="The SudoBar panel open below its menu bar icon, with switches, sound devices, storage, system stats and a scratch pad" width="320">
 
 **Mac only:** this app runs only on macOS. It does not support Windows, Linux, iPhone or iPad.
 
@@ -19,6 +19,7 @@ A small macOS menu bar app for settings that usually take a trip to System Setti
 | **Storage** | Percentage of the startup disk in use, with free and total size. Free space includes what macOS can clear when needed, as in Finder. |
 | **System** | CPU, memory and GPU use, and current download and upload speed. Updates every 2 seconds while the panel is open. |
 | **Launch at login** | Off until you turn it on. |
+| **Scratch pad** | Jot down text or code. It is saved on this Mac as you type, and quotes and dashes stay exactly as typed. |
 
 The device lists update when you plug in or remove a device, or when you change a device elsewhere in macOS. The app lives only in the menu bar and has no Dock icon. The meter processes levels locally and never saves audio. The app makes no network requests.
 
@@ -57,6 +58,7 @@ SudoBar/
   Storage/                 Startup disk space
   Stats/                   CPU, memory, GPU and network speed
   Login/                   Launch at login (ServiceManagement)
+  Scratchpad/              Scratch pad text and its editor
 SudoBarTests/              Unit tests and opt-in live tests
 scripts/                   Install script, README screenshot and placeholder icon generator
 docs/                      README screenshot

@@ -28,7 +28,8 @@ struct ScreenshotTests {
             micMeter: MicMeterModel(state: .level(-18)),
             storage: StorageModel(service: SampleStorage()),
             stats: stats,
-            login: LoginItemModel(service: SampleLogin())
+            login: LoginItemModel(service: SampleLogin()),
+            scratchpad: ScratchpadModel(service: SampleScratchpad())
         )
         let host = NSHostingView(rootView:
             MenuBarScene(panel: panel)
@@ -154,6 +155,19 @@ private final class SampleStats: StatsService {
             gpu: 0.12
         )
     }
+}
+
+private struct SampleScratchpad: ScratchpadService {
+    func load() -> String {
+        #"""
+        Book the dentist for Tuesday
+
+        for name in ["Ada", "Alan"] {
+            print("Hello, \(name)")
+        }
+        """#
+    }
+    func save(_ text: String) {}
 }
 
 private struct SampleLogin: LoginItemService {
