@@ -28,8 +28,8 @@ The device lists update when you plug in or remove a device, or when you change 
 ## Install
 
 ```bash
-git clone https://github.com/akhil-code/mac-utils.git
-cd mac-utils
+git clone https://github.com/akhil-code/sudobar.git
+cd sudobar
 ./scripts/install.sh
 ```
 
