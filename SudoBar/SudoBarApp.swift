@@ -3,7 +3,7 @@ import SwiftUI
 @main
 struct SudoBarApp: App {
     @State private var dock = DockModel(service: SystemDockService())
-    @State private var awake = AwakeModel(service: SystemAwakeService())
+    @State private var awake = AwakeModel(service: SystemAwakeService(), store: SystemAwakeStore())
     @State private var sound = SoundModel(service: CoreAudioService())
     @State private var micMeter = MicMeterModel()
     @State private var storage = StorageModel(service: SystemStorageService())

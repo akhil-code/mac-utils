@@ -10,7 +10,7 @@ import Testing
 @Suite(.enabled(if: ProcessInfo.processInfo.environment["SCREENSHOT"] == "1"))
 struct ScreenshotTests {
     @Test func drawsReadmeScreenshot() async throws {
-        let awake = AwakeModel(service: SampleAwake())
+        let awake = AwakeModel(service: SampleAwake(), store: SampleAwakeStore())
         awake.setEnabled(true)
 
         let stats = StatsModel(service: SampleStats(), sleep: { duration in
@@ -124,6 +124,11 @@ private final class SampleAwake: AwakeService {
     var isKeepingAwake = false
     func start() { isKeepingAwake = true }
     func stop() { isKeepingAwake = false }
+}
+
+private struct SampleAwakeStore: AwakeStore {
+    func load() -> AwakeSetting { AwakeSetting() }
+    func save(_ setting: AwakeSetting) {}
 }
 
 private struct SampleAudio: AudioService {

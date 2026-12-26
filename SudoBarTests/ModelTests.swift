@@ -42,7 +42,7 @@ struct DockModelTests {
 struct AwakeModelTests {
     @Test func startsOffAndTogglesBothWays() {
         let awake = FakeAwake()
-        let model = AwakeModel(service: awake)
+        let model = AwakeModel(service: awake, store: FakeAwakeStore())
         #expect(!model.isEnabled)
         model.setEnabled(true)
         #expect(awake.isKeepingAwake && model.isEnabled)
@@ -52,7 +52,7 @@ struct AwakeModelTests {
 
     @Test func failureLeavesSwitchOffAndReportsThenClears() {
         let awake = FakeAwake()
-        let model = AwakeModel(service: awake)
+        let model = AwakeModel(service: awake, store: FakeAwakeStore())
         awake.failure = PowerAssertionError(status: -50)
         model.setEnabled(true)
         #expect(!model.isEnabled)
@@ -69,7 +69,7 @@ struct AwakeModelTests {
 
     @Test func switchesOffWhenTheLimitEnds() async throws {
         let awake = FakeAwake()
-        let model = AwakeModel(service: awake, sleep: { _ in })
+        let model = AwakeModel(service: awake, store: FakeAwakeStore(), sleep: { _ in })
         model.setLimit(.oneHour)
         #expect(!model.isEnabled && model.endDate == nil)
         model.setEnabled(true)
@@ -79,7 +79,7 @@ struct AwakeModelTests {
     }
 
     @Test func alwaysHasNoEnd() async throws {
-        let model = AwakeModel(service: FakeAwake(), sleep: { _ in })
+        let model = AwakeModel(service: FakeAwake(), store: FakeAwakeStore(), sleep: { _ in })
         model.setEnabled(true)
         try await Task.sleep(for: .milliseconds(50))
         #expect(model.isEnabled && model.endDate == nil)
@@ -87,8 +87,8 @@ struct AwakeModelTests {
 
     @Test func changingTheLimitCancelsTheOldOne() async throws {
         // Only the 1 hour limit ends (soon); the others wait until cancelled.
-        let model = AwakeModel(service: FakeAwake(), sleep: { duration in
-            try await Task.sleep(for: duration == .seconds(3600) ? .milliseconds(50) : .seconds(60))
+        let model = AwakeModel(service: FakeAwake(), store: FakeAwakeStore(), sleep: { duration in
+            try await Task.sleep(for: duration <= .seconds(3600) ? .milliseconds(50) : .seconds(60))
         })
         model.setLimit(.oneHour)
         model.setEnabled(true)
@@ -99,6 +99,79 @@ struct AwakeModelTests {
         #expect(model.isEnabled)
         model.setEnabled(false)
         #expect(model.endDate == nil)
+    }
+
+    @Test func savesEveryChange() throws {
+        let store = FakeAwakeStore()
+        let model = AwakeModel(service: FakeAwake(), store: store)
+        model.setEnabled(true)
+        #expect(store.setting == AwakeSetting(isEnabled: true, limit: .always, endDate: nil))
+        model.setLimit(.threeHours)
+        let end = try #require(model.endDate)
+        #expect(store.setting == AwakeSetting(isEnabled: true, limit: .threeHours, endDate: end))
+        model.setEnabled(false)
+        #expect(store.setting == AwakeSetting(isEnabled: false, limit: .threeHours, endDate: nil))
+    }
+
+    @Test func resumesAlwaysAfterRelaunch() {
+        let awake = FakeAwake()
+        let store = FakeAwakeStore(AwakeSetting(isEnabled: true))
+        let model = AwakeModel(service: awake, store: store)
+        #expect(awake.isKeepingAwake && model.isEnabled && model.limit == .always && model.endDate == nil)
+    }
+
+    @Test func staysOffAfterRelaunchIfItWasOff() {
+        let awake = FakeAwake()
+        let model = AwakeModel(service: awake, store: FakeAwakeStore(AwakeSetting(limit: .sixHours)))
+        #expect(!awake.isKeepingAwake && !model.isEnabled && model.limit == .sixHours && model.endDate == nil)
+    }
+
+    @Test func resumesWithTheOriginalEndAndOnlyTheTimeLeft() async throws {
+        let awake = FakeAwake()
+        let end = Date(timeIntervalSinceNow: 7200)
+        let store = FakeAwakeStore(AwakeSetting(isEnabled: true, limit: .threeHours, endDate: end))
+        // Ends soon only if asked to wait for the 2 hours left, not the full 3.
+        let model = AwakeModel(service: awake, store: store, sleep: { duration in
+            let isTimeLeft = duration > .seconds(7190) && duration <= .seconds(7200)
+            try await Task.sleep(for: isTimeLeft ? .milliseconds(50) : .seconds(60))
+        })
+        #expect(awake.isKeepingAwake && model.isEnabled && model.limit == .threeHours && model.endDate == end)
+        for _ in 0..<100 where model.isEnabled { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(!awake.isKeepingAwake && !model.isEnabled)
+        #expect(store.setting == AwakeSetting(isEnabled: false, limit: .threeHours, endDate: nil))
+    }
+
+    @Test(arguments: [Date(timeIntervalSinceNow: -60), nil])
+    func staysOffIfTheLimitEndedWhileClosed(end: Date?) {
+        let awake = FakeAwake()
+        let store = FakeAwakeStore(AwakeSetting(isEnabled: true, limit: .oneHour, endDate: end))
+        let model = AwakeModel(service: awake, store: store)
+        #expect(!awake.isKeepingAwake && !model.isEnabled && model.limit == .oneHour && model.endDate == nil)
+        #expect(store.setting == AwakeSetting(isEnabled: false, limit: .oneHour, endDate: nil))
+    }
+
+    @Test func failedResumeReportsAndKeepsTheSavedSetting() {
+        let awake = FakeAwake()
+        awake.failure = PowerAssertionError(status: -50)
+        let store = FakeAwakeStore(AwakeSetting(isEnabled: true))
+        let model = AwakeModel(service: awake, store: store)
+        #expect(!model.isEnabled && model.errorMessage?.contains("-50") == true)
+        #expect(store.setting.isEnabled)
+    }
+
+    @Test func preferencesKeepTheSetting() throws {
+        let suite = "SudoBarTests.awake"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defaults.removePersistentDomain(forName: suite)
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        let store = SystemAwakeStore(defaults: defaults)
+        #expect(store.load() == AwakeSetting())
+        let timed = AwakeSetting(isEnabled: true, limit: .sixHours, endDate: Date(timeIntervalSince1970: 1_800_000_000))
+        store.save(timed)
+        #expect(store.load() == timed)
+        store.save(AwakeSetting(isEnabled: true))
+        #expect(store.load() == AwakeSetting(isEnabled: true))
     }
 }
 
@@ -366,6 +439,14 @@ private final class FakeAwake: AwakeService {
         if let failure { throw failure }
         isKeepingAwake = false
     }
+}
+
+@MainActor
+private final class FakeAwakeStore: AwakeStore {
+    var setting: AwakeSetting
+    init(_ setting: AwakeSetting = AwakeSetting()) { self.setting = setting }
+    func load() -> AwakeSetting { setting }
+    func save(_ setting: AwakeSetting) { self.setting = setting }
 }
 
 @MainActor

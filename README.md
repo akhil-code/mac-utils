@@ -15,7 +15,7 @@ A small macOS menu bar app for settings that usually take a trip to System Setti
 | Feature | Description |
 | --- | --- |
 | **Auto-hide Dock** | Turn Dock auto-hide on or off instantly. |
-| **Keep screen awake** | Stop the display and the Mac from sleeping when idle, like `caffeinate -d`, for 1, 3 or 6 hours or with no limit. The time options appear while it is on. Off each time the app starts, and ends when you quit. |
+| **Keep screen awake** | Stop the display and the Mac from sleeping when idle, like `caffeinate -d`, for 1, 3 or 6 hours or with no limit. The time options appear while it is on. Your choice is saved on this Mac: after a restart it turns back on when the app opens, and a time limit keeps its original end time. It only works while the app is running, so also turn on **Launch at login**. |
 | **Sound output** | Choose the output device. |
 | **Sound input** | Choose the input device and check its live input level directly below the picker. Enable the meter once to grant microphone access. It measures peak levels in dBFS while the panel is open. |
 | **Storage** | Percentage of the startup disk in use, with free and total size. Free space includes what macOS can clear when needed, as in Finder. |
@@ -66,7 +66,7 @@ SudoBar/
   SudoBarApp.swift         App entry point and menu bar item
   PanelView.swift          The panel, one section per feature
   Dock/                    Dock auto-hide
-  Awake/                   Keep screen awake (IOKit power assertion)
+  Awake/                   Keep screen awake (IOKit power assertion) and its saved setting
   Sound/                   Input and output devices (Core Audio)
   Storage/                 Startup disk space
   Stats/                   CPU, memory, GPU and network speed

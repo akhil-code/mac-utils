@@ -26,12 +26,14 @@ struct LiveSystemTests {
     }
 
     @Test func keepAwakeHoldsAndReleasesDisplayAssertion() {
-        let model = AwakeModel(service: SystemAwakeService())
-        #expect(!holdsDisplayAssertion())
+        // The app hosting the tests may hold one of its own, if the setting is saved as on.
+        let before = displayAssertionCount()
+        let model = AwakeModel(service: SystemAwakeService(), store: UnsavedAwakeStore())
+        #expect(displayAssertionCount() == before)
         model.setEnabled(true)
-        #expect(model.isEnabled && holdsDisplayAssertion())
+        #expect(model.isEnabled && displayAssertionCount() == before + 1)
         model.setEnabled(false)
-        #expect(!model.isEnabled && !holdsDisplayAssertion())
+        #expect(!model.isEnabled && displayAssertionCount() == before)
     }
 
     @Test(arguments: AudioDirection.allCases)
@@ -70,13 +72,13 @@ struct LiveSystemTests {
         #expect(try #require(stats.upload) >= 0)
     }
 
-    /// Whether macOS lists a display-sleep assertion for this process.
-    private func holdsDisplayAssertion() -> Bool {
+    /// How many display-sleep assertions macOS lists for this process.
+    private func displayAssertionCount() -> Int {
         var result: Unmanaged<CFDictionary>?
         guard IOPMCopyAssertionsByProcess(&result) == kIOReturnSuccess,
-              let all = result?.takeRetainedValue() as? [Int: [[String: Any]]] else { return false }
+              let all = result?.takeRetainedValue() as? [Int: [[String: Any]]] else { return 0 }
         let own = all[Int(ProcessInfo.processInfo.processIdentifier)] ?? []
-        return own.contains { $0[kIOPMAssertionTypeKey] as? String == kIOPMAssertPreventUserIdleDisplaySleep }
+        return own.filter { $0[kIOPMAssertionTypeKey] as? String == kIOPMAssertPreventUserIdleDisplaySleep }.count
     }
 
     /// The value the Dock itself saved, read independently of the CoreDock call.
@@ -85,4 +87,10 @@ struct LiveSystemTests {
         CFPreferencesAppSynchronize(domain)
         return CFPreferencesGetAppBooleanValue("autohide" as CFString, domain, nil)
     }
+}
+
+/// Keeps the live test away from the setting saved on this Mac.
+private struct UnsavedAwakeStore: AwakeStore {
+    func load() -> AwakeSetting { AwakeSetting() }
+    func save(_ setting: AwakeSetting) {}
 }
