@@ -80,7 +80,7 @@ private struct MenuBarScene: View {
         VStack(alignment: .trailing, spacing: 6) {
             HStack(spacing: 14) {
                 Spacer()
-                Image(systemName: "switch.2")
+                Image(.menuBarIcon)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
                     .background(.white.opacity(0.3), in: .capsule)

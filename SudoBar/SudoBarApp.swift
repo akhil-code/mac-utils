@@ -12,7 +12,7 @@ struct SudoBarApp: App {
     @State private var scratchpad = ScratchpadModel(service: SystemScratchpadService())
 
     var body: some Scene {
-        MenuBarExtra(AppInfo.name, systemImage: "switch.2") {
+        MenuBarExtra(AppInfo.name, image: .menuBarIcon) {
             PanelView(
                 dock: dock, awake: awake, sound: sound, micMeter: micMeter,
                 storage: storage, stats: stats, login: login, scratchpad: scratchpad
